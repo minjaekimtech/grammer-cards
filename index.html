@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>문법 예문 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 공부 도구, 군더더기 없이
+   IDEA: 학생이 들고 다니는 링 단어장 카드
+   PICTURE: 가운데 큰 카드 한 장, 앞면 예문 / 뒷면 원리
+   COLOUR and TYPE: 흰 종이 + 볼펜 파랑, 채점 빨강·초록 / Plex Sans KR + 예문은 Gowun Batang
+   LAYOUT: 상단 영역 탭과 진행 막대, 그 아래 카드, 카드 아래 선택지 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#14161a);--paper:light-dark(#fff,#1f2228);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#646b78,#9aa1ad);--line:light-dark(#dfe2e8,#343842);--blue:light-dark(#2453c9,#7ea2ff);--blue-soft:light-dark(#e8eeff,#22304f);--ok:light-dark(#127a45,#5fd39a);--ok-soft:light-dark(#e3f5ea,#163a28);--no:light-dark(#c8322a,#ff7d74);--no-soft:light-dark(#fde8e6,#43201e);--mark:light-dark(#ffe58a,#6b5a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:24px;margin:0 0 2px;line-height:1.2}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button,.tools button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin:8px 0 14px}
+.track{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.score b{color:var(--ink)}
+.scene{perspective:1400px}
+.card{position:relative;min-height:330px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px 46px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:auto}
+.face::before{content:"";position:absolute;left:18px;top:24px;bottom:24px;width:10px;background:radial-gradient(circle,var(--bg) 4px,transparent 5px) 0 0/10px 26px repeat-y}
+.back{transform:rotateY(180deg)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:16px}
+.tag{border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.tag.src{border-color:var(--blue);color:var(--blue)}
+.q{font-family:"Gowun Batang",serif;font-size:clamp(21px,4.4vw,27px);line-height:1.5;margin:auto 0;text-wrap:balance}
+.q mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit}
+.prompt{margin-top:18px;font-weight:700;color:var(--blue)}
+.verdict{font-weight:700;font-size:15px;margin-bottom:6px}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--no)}
+.ans{font-size:22px;font-weight:700;margin:0 0 12px;line-height:1.35}
+.exp{font-size:16px;line-height:1.75}
+.exp p{margin:0 0 8px}
+.tip{margin-top:auto;padding:10px 12px;border-radius:10px;background:var(--blue-soft);font-size:14.5px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.opts button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:56px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.opts button:hover:not(:disabled){border-color:var(--blue)}
+.opts button span{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.opts button.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opts button.no{border-color:var(--no);background:var(--no-soft)}
+.opts button:disabled{cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:space-between}
+.tools .main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:48px;font-weight:700;line-height:1.05}
+.keys{color:var(--mute);font-size:13px;margin-top:14px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}.face{padding:22px 18px 18px 38px}.face::before{left:13px}.card{min-height:360px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+.views{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px}
+.views button{font:inherit;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:10px 14px;min-height:44px;cursor:pointer}
+.views button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.tabs button.sm{font-size:13px;padding:6px 12px;min-height:34px}
+.star{margin-left:auto;font:inherit;font-size:20px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;padding:2px 6px;min-height:32px}
+.star[aria-pressed=true]{color:#e0a200}
+.tag.wr{border-color:var(--no);color:var(--no)}
+.gh{font-size:15px;margin:22px 0 8px;color:var(--mute)}.gh span{font-weight:400}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.nq{font-family:"Gowun Batang",serif;font-size:19px;line-height:1.5}
+.nq mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit}
+.np{margin:6px 0 4px;font-size:15px}.np b{color:var(--ok)}
+.ne{margin:0 0 8px;font-size:14.5px;line-height:1.7;color:var(--ink)}
+.nf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:var(--mute)}
+.nf em{font-style:normal;color:var(--no);margin-right:4px}
+.tipline{background:var(--blue-soft);border-radius:6px;padding:3px 8px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+<h1>문법 예문 카드</h1>
+<p class="sub">예문을 보고 범주를 고르면 카드가 뒤집혀 원리를 보여 준다. 고2 화법과 언어 · 문장 / 국어 생활과 우리말</p>
+<div class="views" id="views"></div>
+<div id="quizbox">
+<div class="tabs" id="tabs"></div>
+<div class="bar"><span id="pos"></span><div class="track"><i id="prog"></i></div><span class="score" id="score"></span></div>
+<div id="stage"></div>
+<p class="keys">키보드: 1~4 선택 · Space 뒤집기 · → 다음 카드 · ☆ 헷갈리는 카드 별표</p>
+</div>
+<div id="notebox" hidden></div>
+</div>
+<script>
+{
+// [영역, 주제, 출처(교:교과서·자료 / 추:추가 예문), 예문(HTML), 질문, [정답, 오답...], 설명, 팁]
+const A='문장의 구조',B='문법 요소',C='우리말의 변화';
+const IJ=['대등하게 이어진문장 (나열)','대등하게 이어진문장 (대조)','대등하게 이어진문장 (선택)','종속적으로 이어진문장 (원인)','종속적으로 이어진문장 (조건)','종속적으로 이어진문장 (의도)','종속적으로 이어진문장 (양보)'];
+const AN=['명사절을 가진 안은문장','관형사절을 가진 안은문장','부사절을 가진 안은문장','서술절을 가진 안은문장','인용절을 가진 안은문장'];
+const NOP=['주체 높임 (직접)','주체 높임 (간접)','객체 높임','상대 높임만 쓰임'];
+const PS=['파생적 피동','통사적 피동','파생적 사동','통사적 사동'];
+const NEG=["짧은 '안' 부정 (의지)","긴 '안' 부정 (의지)","짧은 '못' 부정 (능력)","긴 '못' 부정 (능력)"];
+const TM=['과거 시제','현재 시제','미래 시제','진행상','완료상'];
+const SG=['하십시오체','하오체','하게체','해라체','해요체','해체'];
+const CH=['이두','구결','향찰','고유 명사 표기'];
+const SEM=['의미 확대','의미 축소','의미 이동','새로 생긴 단어'];
+const pick=(pool,ans,n=3)=>[ans,...pool.filter(x=>x!==ans).sort(()=>Math.random()-.5).slice(0,n)];
+const IJT='앞뒤 절을 바꿔 봐: 뜻이 그대로면 대등, 깨지면 종속.';
+const ANT='안긴 절이 문장에서 무슨 역할(주어·목적어 / 명사 꾸밈 / 서술어 꾸밈 / 서술어 / 인용)인지 보면 이름이 나온다.';
+const D=[
+[A,'홑·겹','교','우아, <mark>꽃이</mark> 정말 <mark>예쁘다</mark>!','이 문장의 종류는?',['홑문장','대등하게 이어진문장','종속적으로 이어진문장','안은문장'],"주어 '꽃이'와 서술어 '예쁘다'의 관계가 한 번만 나타나므로 홑문장이다. '우아'는 독립어라서 주술 관계 수에 들어가지 않는다.",'주어+서술어 1번 = 홑문장, 2번 이상 = 겹문장'],
+[A,'홑·겹','교','동생<mark>하고</mark> 함께 운동을 한다.','이 문장의 종류는?',['홑문장','대등하게 이어진문장','인용절을 가진 안은문장','종속적으로 이어진문장'],"'하고'는 연결 어미가 아니라 '동생'에 붙은 조사다. 서술어는 '한다' 하나뿐이므로 홑문장이다.",'"-하고"가 명사 뒤에 붙으면 조사, 용언 어간 뒤의 "-고"는 연결 어미'],
+[A,'홑·겹','교','운동을 <mark>해서</mark> 건강해졌다.','이 문장의 종류는?',['종속적으로 이어진문장','홑문장','대등하게 이어진문장','서술절을 가진 안은문장'],"서술어가 '하다'와 '건강해지다' 두 개다. 연결 어미 '-어서'가 원인을 나타내며 앞 절을 뒤 절에 종속시킨다. 주어(나)는 생략되었다.",'생략된 주어도 주술 관계로 센다'],
+[A,'보조적 연결 어미','교','윤채는 빙수를 다 <mark>먹어 버렸다</mark>.','이 문장의 종류는?',['홑문장','종속적으로 이어진문장','대등하게 이어진문장','부사절을 가진 안은문장'],"'-어'는 본용언 '먹다'와 보조 용언 '버리다'를 잇는 보조적 연결 어미다. '먹어 버렸다'는 하나의 서술어로 보므로 홑문장이다.",'보조적 연결 어미(-아/-어, -게, -지, -고) + 보조 용언 = 서술어 하나'],
+[A,'이어진문장','교','햇살이 비치<mark>고</mark> 봄바람이 분다.','이어진문장의 종류는?',pick(IJ,IJ[0]),"'-고'는 두 사건을 단순히 벌여 놓는 나열의 대등적 연결 어미다. '봄바람이 불고 햇살이 비친다'로 바꿔도 뜻이 같다.",IJT],
+[A,'이어진문장','교','베짱이는 놀았<mark>지만</mark> 개미는 일했다.','이어진문장의 종류는?',pick(IJ,IJ[1]),"'-지만'은 앞뒤 내용이 서로 반대됨을 나타내는 대조의 대등적 연결 어미다.",IJT],
+[A,'이어진문장','교','친구가 오<mark>거나</mark> 부모님이 오신다.','이어진문장의 종류는?',pick(IJ,IJ[2]),"'-거나'는 둘 중 하나를 고르는 선택의 대등적 연결 어미다.",IJT],
+[A,'이어진문장','교','날씨가 안 좋<mark>아서</mark> 여행이 취소되었다.','이어진문장의 종류는?',pick(IJ,IJ[3]),"'-아서'는 이유·근거를 나타낸다. 날씨가 안 좋은 것이 여행 취소의 원인이다. 앞뒤를 바꾸면 '여행이 취소되어서 날씨가 안 좋았다'가 되어 뜻이 깨지므로 종속이다.",IJT],
+[A,'이어진문장','교','봄이 오<mark>면</mark> 꽃이 핀다.','이어진문장의 종류는?',pick(IJ,IJ[4]),"'-(으)면'은 앞 절이 뒤 절의 조건이 됨을 나타내는 종속적 연결 어미다.",IJT],
+[A,'이어진문장','교','산책을 하<mark>려고</mark> 집을 나섰다.','이어진문장의 종류는?',pick(IJ,IJ[5]),"'-(으)려고'는 뒤 절 행동의 의도·목적을 나타내는 종속적 연결 어미다.",IJT],
+[A,'이어진문장','교','낮말은 새가 듣<mark>고</mark> 밤말은 쥐가 듣는다.','이어진문장의 종류는?',pick(IJ,IJ[0]),"'-고'로 두 내용을 나열했다. '밤말은 쥐가 듣고 낮말은 새가 듣는다'로 바꿔도 뜻이 같으므로 대등이다.",IJT],
+[A,'이어진문장','교','절약은 부자를 만드<mark>나</mark> 절제는 사람을 만든다.','이어진문장의 종류는?',pick(IJ,IJ[1]),"'-나'는 '-지만'과 같이 대조를 나타내는 대등적 연결 어미다.",IJT],
+[A,'이어진문장','교','사공이 많으<mark>면</mark> 배가 산으로 간다.','이어진문장의 종류는?',pick(IJ,IJ[4]),"'-(으)면'이 조건을 나타낸다. 사공이 많은 것이 배가 산으로 가는 조건이다.",IJT],
+[A,'이어진문장','교','가는 말이 고와<mark>야</mark> 오는 말이 곱다.','이어진문장의 종류는?',pick(IJ,IJ[4]),"'-아야'는 앞 절이 뒤 절의 필수 조건임을 나타내는 종속적 연결 어미다. 교과서는 조건의 의미 관계로 본다.",IJT],
+[A,'이어진문장','교','비가 오<mark>더라도</mark> 출발하겠다.','이어진문장의 종류는?',pick(IJ,IJ[6]),"'-더라도'는 앞 절의 내용을 인정하더라도 뒤 절이 성립함을 나타내는 양보의 종속적 연결 어미다.",IJT],
+[A,'이어진문장','추','형은 축구를 좋아하<mark>지만</mark> 동생은 야구를 좋아한다.','이어진문장의 종류는?',pick(IJ,IJ[1]),"'-지만'으로 형과 동생의 취향을 맞세웠다. 앞뒤를 바꿔도 뜻이 유지되므로 대등(대조)이다.",IJT],
+[A,'이어진문장','추','감기에 걸<mark>려서</mark> 학교에 가지 못했다.','이어진문장의 종류는?',pick(IJ,IJ[3]),"'-어서'가 원인을 나타낸다. 감기에 걸린 것이 학교에 가지 못한 이유다.",IJT],
+[A,'이어진문장','추','시험에 합격하<mark>려고</mark> 매일 도서관에 갔다.','이어진문장의 종류는?',pick(IJ,IJ[5]),"'-(으)려고'가 뒤 절 행동(도서관에 감)의 의도를 나타낸다.",IJT],
+[A,'이어진문장','추','버스를 타<mark>거나</mark> 지하철을 타라.','이어진문장의 종류는?',pick(IJ,IJ[2]),"'-거나'가 둘 중 하나를 고르는 선택을 나타낸다.",IJT],
+[A,'이어진문장','교','기쁨은 나누면 배가 되고, 슬픔은 나누면 반이 된다.','문장 전체의 구조는?',['종속적으로 이어진문장 두 개가 대등하게 이어짐','대등하게 이어진문장 두 개가 종속적으로 이어짐','명사절을 가진 안은문장','홑문장 네 개가 나열됨'],"[기쁨은 나누면 배가 된다]와 [슬픔은 나누면 반이 된다]는 각각 '-면'(조건)으로 이어진 종속적 이어진문장이다. 이 둘을 나열의 '-고'가 대등하게 연결했다.",'안쪽 연결 어미와 바깥쪽 연결 어미를 따로 본다'],
+[A,'안은문장','교','<mark>기쁨을 숨기기</mark>가 어려웠다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"명사형 어미 '-기'로 만든 명사절 '기쁨을 숨기기'에 주격 조사 '가'가 붙어 주어 역할을 한다.",ANT],
+[A,'안은문장','교','우리 가족은 <mark>동생이 노력했음</mark>을 잘 안다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"명사형 어미 '-음'으로 만든 명사절에 목적격 조사 '을'이 붙어 목적어 역할을 한다.",ANT],
+[A,'안은문장','교','그 공원은 <mark>친구들과 운동하기</mark>에 좋았다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"'-기'로 만든 명사절에 부사격 조사 '에'가 붙어 부사어 역할을 한다. 명사절은 주어·목적어·부사어 등 다양한 역할을 한다.",ANT],
+[A,'안은문장','교','어제 <mark>그가 범인임</mark>이 밝혀졌다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"'범인이다'의 어간에 명사형 어미 '-ㅁ'이 붙은 명사절 '그가 범인임'이 주어 역할을 한다.",ANT],
+[A,'안은문장','교','우리는 <mark>눈이 오기</mark>를 바랐다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"'-기'로 만든 명사절이 목적어 역할을 한다. 아직 일어나지 않은 일이라 '-음'이 아니라 '-기'를 썼다.",ANT],
+[A,'안은문장','추','우리는 <mark>그가 성공하기</mark>를 빌었다.','안겨 있는 절의 종류는?',pick(AN,AN[0]),"'-기'로 만든 명사절 '그가 성공하기'가 목적어 역할을 한다.",ANT],
+[A,'안은문장','교','영서는 <mark>그가 돌아온</mark> 사실을 모른다.','안겨 있는 절의 종류는?',pick(AN,AN[1]),"관형사형 어미 '-ㄴ'으로 만든 관형사절이 뒤의 명사 '사실'을 꾸민다.",ANT],
+[A,'안은문장','교','<mark>지나가는</mark> 사람들이 우리를 쳐다봤다.','안겨 있는 절의 종류는?',pick(AN,AN[1]),"관형사형 어미 '-는'으로 만든 관형사절이 '사람들'을 꾸민다. 관형사절 속 주어는 꾸밈을 받는 말(사람들)과 같아서 생략되었다.",ANT],
+[A,'안은문장','교','<mark>내가 어제 읽은</mark> 책이 더 재미있다.','안겨 있는 절의 종류는?',pick(AN,AN[1]),"'-은' 뒤에 명사 '책'이 오므로 관형사절이다. '-ㄴ/-은' 뒤에 명사가 오면 관형사절, '-ㅁ/-기' 뒤에 조사가 오면 명사절이다.",ANT],
+[A,'안은문장','교','이것은 <mark>내가 먹을</mark> 빵이다.','안겨 있는 절의 종류는?',pick(AN,AN[1]),"관형사형 어미 '-을'로 만든 관형사절이 '빵'을 꾸민다.",ANT],
+[A,'안은문장','추','나는 <mark>그 아이가 웃는</mark> 모습을 좋아한다.','안겨 있는 절의 종류는?',pick(AN,AN[1]),"'-는'으로 만든 관형사절이 명사 '모습'을 꾸민다.",ANT],
+[A,'안은문장','교','나는 우리 반을 <mark>목이 쉬도록</mark> 응원했다.','안겨 있는 절의 종류는?',pick(AN,AN[2]),"부사형 어미 '-도록'으로 만든 부사절이 서술어 '응원했다'를 꾸민다.",ANT],
+[A,'안은문장','교','그는 <mark>그녀가 지나가게</mark> 비켜 주었다.','안겨 있는 절의 종류는?',pick(AN,AN[2]),"부사형 어미 '-게'로 만든 부사절이 서술어 '비켜 주었다'를 꾸민다.",ANT],
+[A,'안은문장','교','나는 <mark>발에 땀이 나도록</mark> 뛰었다.','안겨 있는 절의 종류는?',pick(AN,AN[2]),"'-도록'으로 만든 부사절이 '뛰었다'를 꾸민다.",ANT],
+[A,'안은문장','교','강아지는 <mark>털이 희다</mark>.','안겨 있는 절의 종류는?',pick(AN,AN[3]),"'털이 희다'가 통째로 '강아지는'의 서술어 역할을 한다. 서술절은 다른 절과 달리 절의 표지가 없다.",'"○○는 ○○가 ~다"처럼 주어가 두 번 보이면 서술절을 의심'],
+[A,'안은문장','교','코끼리는 <mark>코가 길다</mark>.','안겨 있는 절의 종류는?',pick(AN,AN[3]),"'코가 길다'가 전체 문장의 서술어 역할을 하는 서술절이다. 표지가 없다.",'"○○는 ○○가 ~다"처럼 주어가 두 번 보이면 서술절을 의심'],
+[A,'안은문장','교','하영이는 <mark>마음씨가 착하다</mark>.','안겨 있는 절의 종류는?',pick(AN,AN[3]),"'마음씨가 착하다'가 서술어 역할을 하는 서술절이다. 절의 표지는 없다.",'"○○는 ○○가 ~다"처럼 주어가 두 번 보이면 서술절을 의심'],
+[A,'안은문장','교','저는 <mark>인복이 참 많습니다</mark>.','안겨 있는 절의 종류는?',pick(AN,AN[3]),"'인복이 참 많습니다'가 '저는'의 서술어 역할을 하는 서술절이다.",'"○○는 ○○가 ~다"처럼 주어가 두 번 보이면 서술절을 의심'],
+[A,'안은문장','교','진희가 <mark>"다음 시간이 무슨 수업이야?"</mark>라고 물었다.','안겨 있는 절의 종류는?',pick(AN,AN[4]),"남의 말을 큰따옴표로 그대로 옮기고 '라고'를 붙인 직접 인용절이다.",ANT],
+[A,'안은문장','교','민지는 <mark>너무 춥다</mark>고 말했다.','안겨 있는 절의 종류는?',pick(AN,AN[4]),"남의 말을 말하는 사람의 입장에서 바꿔 옮기고 '고'를 붙인 간접 인용절이다.",ANT],
+[A,'안은문장','교','어머니께서 <mark>바로 돌아온다</mark>고 하셨다.','안겨 있는 절의 종류는?',pick(AN,AN[4]),"인용 부사격 조사 '고'가 붙은 간접 인용절이다.",ANT],
+[A,'안은문장','추','친구가 <mark>내일 놀러 오겠다</mark>고 했다.','안겨 있는 절의 종류는?',pick(AN,AN[4]),"친구의 말을 간접 인용한 인용절이다. 표지는 '고'다.",ANT],
+[A,'-(으)ㅁ / -기','교','농부들은 비가 <mark>옴</mark>을 기다린다.','이 문장이 어색한 이유는?',["'-(으)ㅁ'은 주로 이미 일어난 일에 쓰는데, 비는 아직 오지 않았기 때문","서술절에는 표지가 없어야 하기 때문","'기다리다'는 높임 표현이 필요하기 때문","명사절은 목적어가 될 수 없기 때문"],"'-(으)ㅁ'은 주로 이미 일어난 개별적 사건에, '-기'는 미래의 일이나 일반적 습관에 쓴다. 따라서 '비가 오기를 기다린다'가 자연스럽다.",'-(으)ㅁ = 이미 일어난 일 / -기 = 미래·일반적인 일'],
+[B,'종결 표현','교','할머니 생신이 돌아왔<mark>다</mark>.','문장의 종류는?',['평서문','의문문','명령문','감탄문'],"화자가 특별한 요구 없이 내용을 전달하는 평서문이다. 평서형 종결 어미 '-다'가 쓰였다.",'종결 어미가 문장의 종류를 결정한다'],
+[B,'종결 표현','교','6시까지 집으로 와<mark>라</mark>.','문장의 종류는?',['명령문','청유문','평서문','감탄문'],"청자에게 행동을 요구하는 명령문이다. 명령문의 주어는 청자다.",'명령문 주어 = 청자 / 청유문 주어 = 화자+청자'],
+[B,'종결 표현','교','다 같이 선물 사러 가<mark>자</mark>.','문장의 종류는?',['청유문','명령문','평서문','의문문'],"화자가 청자에게 함께 행동하기를 요청하는 청유문이다. 주어는 화자와 청자를 모두 포함한다.",'명령문·청유문은 서술어로 동사만 온다'],
+[B,'종결 표현','교','그게 좋겠<mark>구나</mark>!','문장의 종류는?',['감탄문','평서문','명령문','청유문'],"'-구나'는 화자의 느낌을 표현하는 감탄형 종결 어미다.",'느낌 표현 = 감탄문'],
+[B,'의문문','교','그 사람 <mark>누구</mark>야?','의문문의 종류는?',['설명 의문문','판정 의문문','수사 의문문','청유문'],"'누구'에 대한 구체적인 설명을 요구하는 설명 의문문이다.",'의문사(누구, 언제, 무엇)가 있으면 대개 설명 의문문'],
+[B,'의문문','교','내일 시간 있어?','의문문의 종류는?',['판정 의문문','설명 의문문','수사 의문문','명령문'],"'응/아니'처럼 긍정이나 부정의 대답만 요구하는 판정 의문문이다.",'예/아니요로 답하면 판정 의문문'],
+[B,'의문문','교','그렇게만 되면 얼마나 좋을까?','의문문의 종류는?',['수사 의문문','판정 의문문','설명 의문문','청유문'],"대답을 요구하지 않고 '정말 좋겠다'는 감탄의 효과를 내는 수사 의문문이다.",'답을 기대하지 않는 질문 = 수사 의문문'],
+[B,'형식과 기능','교','(엄마가) 아들, 오늘 설거지 좀 할래?','형식과 실제 기능은?',['의문문 형식, 명령 기능','의문문 형식, 정보 요청 기능','명령문 형식, 명령 기능','청유문 형식, 요청 기능'],"형식은 의문문이지만 상황 맥락에 따라 아들에게 설거지를 하라는 명령의 기능을 한다. 문장의 종류와 실제 기능은 다를 수 있다.",'형식(종결 어미)과 기능(맥락)을 따로 본다'],
+[B,'형식과 기능','교','창문 좀 열어 줄래요?','형식과 실제 기능은?',['의문문 형식, 요청 기능','의문문 형식, 약속 기능','명령문 형식, 요청 기능','평서문 형식, 요청 기능'],"의문문 형식으로 창문을 열어 달라는 요청(명령)의 기능을 한다. 직접 명령보다 부드럽다.",'형식(종결 어미)과 기능(맥락)을 따로 본다'],
+[B,'형식과 기능','교','내가 너한테 차 한 잔 못 사 줄까?','형식과 실제 기능은?',['의문문 형식, 약속 기능','의문문 형식, 요청 기능','평서문 형식, 약속 기능','의문문 형식, 정보 요청 기능'],"형식은 의문문이지만 차를 사 주겠다는 약속의 기능을 한다.",'형식(종결 어미)과 기능(맥락)을 따로 본다'],
+[B,'높임 표현','교','선생님<mark>께서</mark> 수업을 하<mark>신</mark>다.','어떤 높임 표현인가?',NOP.slice(),"주격 조사 '께서'와 선어말 어미 '-시-'로 문장의 주체(주어)인 선생님을 직접 높였다.",'주어 → 주체 / 목적어·부사어 → 객체 / 듣는 사람 → 상대'],
+[B,'높임 표현','교','아버지는 방에서 <mark>주무신다</mark>.','어떤 높임 표현인가?',NOP.slice(),"특수 어휘 '주무시다'로 주어인 아버지를 직접 높였다.",'주체 높임 특수 어휘: 주무시다, 계시다, 잡수시다'],
+[B,'높임 표현','교','사장님, 구두가 멋있<mark>으십</mark>니다.','어떤 높임 표현인가?',['주체 높임 (간접)','주체 높임 (직접)','객체 높임','상대 높임만 쓰임'],"높일 대상(사장님)의 소유물인 '구두'를 '-시-'로 높여 사장님을 간접적으로 높였다.",'신체·소유물·관련 대상을 높이면 간접 높임'],
+[B,'높임 표현','교','형은 어머니<mark>께</mark> 과일을 <mark>드렸</mark>다.','어떤 높임 표현인가?',['객체 높임','주체 높임 (직접)','주체 높임 (간접)','상대 높임만 쓰임'],"부사격 조사 '께'와 특수 어휘 '드리다'로 부사어가 가리키는 대상인 어머니를 높였다.",'객체 높임: 께, 드리다, 모시다, 여쭙다, 뵙다'],
+[B,'높임 표현','교','나는 할머니를 <mark>모시고</mark> 병원에 갔다.','어떤 높임 표현인가?',['객체 높임','주체 높임 (직접)','주체 높임 (간접)','상대 높임만 쓰임'],"특수 어휘 '모시다'로 목적어가 가리키는 대상인 할머니를 높였다.",'객체 높임: 께, 드리다, 모시다, 여쭙다, 뵙다'],
+[B,'높임 표현','교','선생님께 <mark>여쭙고</mark> 싶은 것이 있어요.','밑줄 친 부분의 높임 표현은?',['객체 높임','주체 높임 (직접)','주체 높임 (간접)','상대 높임만 쓰임'],"'묻다' 대신 특수 어휘 '여쭙다'와 조사 '께'를 써서 부사어가 가리키는 선생님을 높였다. 문장 끝 '-어요'는 상대 높임(해요체)이다.",'한 문장에 여러 높임이 함께 쓰일 수 있다'],
+[B,'상대 높임','교','선생님! 저랑 동연이가 단체복 준비를 담당하겠<mark>습니다</mark>.','상대 높임법의 등급은?',pick(SG,'하십시오체'),"'-습니다'는 격식체 중 가장 높은 하십시오체다. 문장은 평서문이다.",'격식체: 하십시오-하오-하게-해라 / 비격식체: 해요-해'],
+[B,'상대 높임','교','자원할 사람이 있<mark>나요</mark>?','상대 높임법의 등급은?',pick(SG,'해요체'),"'-나요'는 비격식체의 높임인 해요체다. 문장은 의문문이다.",'격식체: 하십시오-하오-하게-해라 / 비격식체: 해요-해'],
+[B,'상대 높임','교','우리 같이 단체복 준비하<mark>자</mark>.','상대 높임법의 등급은?',pick(SG,'해라체'),"'-자'는 격식체 중 가장 낮은 해라체의 청유형 종결 어미다.",'격식체: 하십시오-하오-하게-해라 / 비격식체: 해요-해'],
+[B,'상대 높임','교','너는 적당한 업체를 찾아<mark>봐</mark>.','상대 높임법의 등급은?',pick(SG,'해체'),"'-아'는 비격식체의 낮춤인 해체(반말)다. 문장은 명령문이다.",'격식체: 하십시오-하오-하게-해라 / 비격식체: 해요-해'],
+[B,'상대 높임','교','(큰아버지가 조카에게) 자, 여기에 좀 앉으시<mark>게</mark>.','상대 높임법의 등급은?',pick(SG,'하게체'),"'-게'는 격식체의 하게체다. 아랫사람에게 하게체를 써서 상대가 존중받는다는 느낌이 들게 한다.",'격식체는 의례적이고 거리감, 비격식체는 친근함'],
+[B,'높임 오류','추','사장님 말씀이 <mark>계시겠습니다</mark>.','바르게 고친 것은?',['사장님 말씀이 있으시겠습니다.','사장님 말씀이 계시겠어요.','사장님 말씀께서 계시겠습니다.','사장님 말씀이 계셨습니다.'],"'계시다'는 높일 대상이 직접 주어일 때 쓴다. '말씀'처럼 대상과 관련된 것을 높이는 간접 높임에는 '있으시다'를 쓴다.",'사람 → 계시다 / 사람과 관련된 것 → 있으시다'],
+[B,'높임 오류','교','주문하신 음료 <mark>나오셨습니다</mark>.','바르게 고친 것은?',['주문하신 음료 나왔습니다.','주문하신 음료께서 나오셨습니다.','주문한 음료 나오셨습니다.','주문하신 음료 나오셨어요.'],"'-시-'로 사물인 음료를 높인 잘못이다. 손님은 '주문하신'으로 이미 높였으므로 '나왔습니다'가 맞다. 교과서는 이런 사물 높임을 현대 국어의 부적절한 변화로 소개한다.",'사물은 높이지 않는다'],
+[B,'시간 표현','교','나는 어제 화분에 꽃을 심<mark>었</mark>다.','시간 표현은?',pick(TM,'과거 시제'),"사건시(꽃을 심은 때)가 발화시(말하는 때)보다 앞서는 과거 시제다. 선어말 어미 '-었-'과 시간 부사 '어제'가 쓰였다.",'과거: 사건시 < 발화시 / 현재: = / 미래: >'],
+[B,'시간 표현','교','꽃을 심<mark>는</mark>다.','시간 표현은?',pick(TM,'현재 시제'),"발화시와 사건시가 일치하는 현재 시제다. 동사 어간에 선어말 어미 '-는-'이 붙었다.",'과거: 사건시 < 발화시 / 현재: = / 미래: >'],
+[B,'시간 표현','교','꽃을 심<mark>겠</mark>다.','시간 표현은?',pick(TM,'미래 시제'),"사건시가 발화시보다 나중인 미래 시제다. 선어말 어미 '-겠-'이 쓰였다.",'과거: 사건시 < 발화시 / 현재: = / 미래: >'],
+[B,'시간 표현','교','윤채는 빙수를 다 먹<mark>어 간다</mark>.','시간 표현은?',pick(TM,'진행상'),"'-어 가다'는 동작이 진행되고 있음을 나타내는 진행상이다. 상은 보조적 연결 어미와 보조 용언이 결합해 실현된다.",'진행상: -고 있다, -어 가다 / 완료상: -어 버리다, -어 있다'],
+[B,'시간 표현','교','윤채는 빙수를 다 먹<mark>어 버렸다</mark>.','시간 표현 중 상(相)은?',['완료상','진행상','미래 시제','현재 시제'],"'-어 버리다'는 동작이 완료되었음을 나타내는 완료상이다.",'진행상: -고 있다, -어 가다 / 완료상: -어 버리다, -어 있다'],
+[B,'-겠-','추','하늘을 보니 내일은 비가 오<mark>겠</mark>다.','\'-겠-\'의 의미는?',['추측','의지','과거','진행'],"'-겠-'은 미래뿐 아니라 화자의 추측을 나타낸다. 하늘을 보고 비가 올 것이라 짐작하고 있다.",'-겠-: 미래, 추측, 의지'],
+[B,'-겠-','추','이 일은 제가 맡<mark>겠</mark>습니다.','\'-겠-\'의 의미는?',['의지','추측','과거','완료'],"주어가 1인칭(제가)이고 스스로 하겠다는 뜻이므로 의지를 나타낸다.",'-겠-: 미래, 추측, 의지'],
+[B,'시제 효과','교','(과거 여행을 쓴 기행문 속) 바람이 불고, 파도가 치고, 포말과 함께 햇살도 <mark>튕긴다</mark>.','과거 일인데 현재 시제를 쓴 효과는?',['장면을 생동감 있게 그려 인상 깊었음을 전달','사건의 순서를 분명하게 밝힘','미래의 계획을 드러냄','글쓴이의 추측을 나타냄'],"글 전체는 과거 시제로 진행되지만 이 부분만 현재 시제를 써서 바닷가 장면을 눈앞에 있는 듯 생생하게 그리고, 그 경험이 인상 깊었음을 전달한다.",'시제 선택도 화자의 태도를 드러낸다'],
+[B,'피동·사동','교','고양이가 쥐를 물었다. → 쥐가 고양이에게 물<mark>렸</mark>다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 피동"),"능동사 '물다'에 피동 접미사 '-리-'가 붙은 '물리다'로 만든 파생적 피동문이다. 능동문의 주어는 피동문에서 부사어(고양이에게)가 된다.",'피동 = 당함 / 사동 = 시킴. 접미사면 파생적, -어지다·-게 하다면 통사적'],
+[B,'피동·사동','교','그가 나를 밀었다. → 내가 그에게 밀<mark>렸</mark>다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 피동"),"'밀다'에 피동 접미사 '-리-'가 붙은 파생적 피동문이다.",'피동 접미사: -이-, -히-, -리-, -기-'],
+[B,'피동·사동','교','아름다운 경치가 정우에게 보<mark>였</mark>다.','어떤 표현인가?',pick(PS,"파생적 피동"),"'보다'에 피동 접미사 '-이-'가 붙은 '보이다'로 만든 파생적 피동문이다.",'피동 접미사: -이-, -히-, -리-, -기-'],
+[B,'피동·사동','교','종이가 동생에 의해 구겨<mark>졌</mark>다.','어떤 표현인가?',pick(PS,"통사적 피동"),"'구기다'에 '-어지다'가 붙은 통사적 피동문이다.",'통사적 피동: -어지다, -게 되다'],
+[B,'피동·사동','교','옷이 반듯하게 개<mark>어졌</mark>다.','어떤 표현인가?',pick(PS,"통사적 피동"),"'개다'에 '-어지다'가 결합한 통사적 피동이다.",'통사적 피동: -어지다, -게 되다'],
+[B,'피동·사동','교','장난감이 잘 정리<mark>되었</mark>다.','어떤 표현인가?',pick(PS,"파생적 피동"),"'정리하다'의 '-하다'를 피동 접미사 '-되다'로 바꾼 파생적 피동이다.",'-되다, -받다, -당하다도 피동 접미사'],
+[B,'피동·사동','교','아이가 밥을 먹는다. → 아버지가 아이에게 밥을 먹<mark>인</mark>다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 사동"),"주동사 '먹다'에 사동 접미사 '-이-'가 붙은 파생적 사동문이다. 주동문의 주어(아이가)는 사동문에서 부사어(아이에게)가 된다.",'사동 접미사: -이-, -히-, -리-, -기-, -우-, -구-, -추-'],
+[B,'피동·사동','교','얼음이 녹는다. → 난롯불이 얼음을 녹<mark>인</mark>다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 사동"),"'녹다'에 사동 접미사 '-이-'가 붙은 파생적 사동이다. 주동문의 주어(얼음이)가 사동문에서 목적어(얼음을)가 되었다.",'사동 접미사: -이-, -히-, -리-, -기-, -우-, -구-, -추-'],
+[B,'피동·사동','교','손주가 한복을 입었다. → 할머니께서 손주에게 한복을 입<mark>히</mark>셨다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 사동"),"'입다'에 사동 접미사 '-히-'가 붙은 파생적 사동이다.",'사동 접미사: -이-, -히-, -리-, -기-, -우-, -구-, -추-'],
+[B,'피동·사동','교','연주가 짐을 졌다. → 아버지가 연주에게 짐을 지<mark>우</mark>셨다.','바뀐 문장은 어떤 표현인가?',pick(PS,"파생적 사동"),"'지다'에 사동 접미사 '-우-'가 붙은 파생적 사동이다.",'사동 접미사: -이-, -히-, -리-, -기-, -우-, -구-, -추-'],
+[B,'피동·사동','교','선생님께서 다툰 친구들을 서로 화해하<mark>게 했다</mark>.','어떤 표현인가?',pick(PS,"통사적 사동"),"'-게 하다'로 실현된 통사적 사동이다.",'통사적 사동: -게 하다'],
+[B,'피동·사동','교','선생님께서 다툰 친구들을 서로 화해<mark>시켰</mark>다.','어떤 표현인가?',pick(PS,"파생적 사동"),"'화해하다'의 '-하다'를 접미사 '-시키다'로 바꾼 파생적 사동이다.",'-시키다도 사동 접미사. 단, 불필요하게 쓰면 어색하다'],
+[B,'어색한 사동','교','(뉴스) … 쓰레기 처리 시설 건립 계획을 <mark>중지시킬</mark> …','바르게 고친 것은?',['중지할','중지될','중지하게 될','중지당할'],"계획을 멈추는 데에 '남에게 시킨다'는 뜻이 필요 없으므로 '-시키다'는 불필요하다. 주동 표현 '중지할'로 고친다.",'시키는 대상이 없으면 -시키다를 빼라 (소개시키다 → 소개하다)'],
+[B,'피동의 기능','교','(식당에서 점원에게) 식탁이 덜 <mark>닦였</mark>네요.','이 피동 표현을 쓴 의도는?',['행위 주체를 드러내지 않아 상대방의 부담을 덜어 줌','객관적인 사실을 전달함','행위를 당한 대상을 강조함','과거의 일을 회상함'],"'점원이 식탁을 덜 닦았네요'라고 하면 점원을 탓하는 말이 된다. 피동을 쓰면 행위 주체가 가려져서 상대의 부담이 줄어든다.",'피동 = 행위 주체가 숨겨짐'],
+[B,'피동의 기능','교','(일기 예보) 내일은 평년 기온보다 높을 것으로 <mark>예상됩니다</mark>.','이 피동 표현을 쓴 의도는?',['객관적인 사실을 전달함','상대방의 부담을 덜어 줌','책임을 회피함','행위자를 강조함'],"'제가 예상합니다'가 아니라 피동을 써서 개인의 판단이 아닌 객관적 사실처럼 전달한다.",'피동 = 행위 주체가 숨겨짐'],
+[B,'피동의 기능','교','(친구의 수상 소식을 전하며) 지오가 이번 공모전에서 수상자로 <mark>선정됐대</mark>.','이 피동 표현을 쓴 의도는?',['행위를 당하는 대상(지오)에 초점을 맞춤','객관적인 사실을 전달함','상대방의 부담을 덜어 줌','책임을 회피함'],"선정한 주체(심사위원)가 아니라 선정된 대상인 지오에 초점을 맞추려고 피동을 썼다.",'피동 = 행위 주체가 숨겨짐'],
+[B,'피동의 기능','교','(쇼핑몰 사과문) 개인 정보 일부가 <mark>유출당했음</mark>이 확인되었습니다. … 개인 정보들도 엄격하게 <mark>다뤄지지 못했습니다</mark>.','이 표현들을 쓴 의도는?',['자신들도 피해자인 것처럼 표현해 책임을 완화·회피','고객을 높이려고','사건의 순서를 밝히려고','미래의 계획을 약속하려고'],"피해자는 고객인데 쇼핑몰은 '-당하다', '-되다' 같은 피동과 '-지 못하다' 같은 능력 부정을 써서 자신도 당한 입장인 것처럼 표현했다.",'문법 요소의 선택에는 화자의 의도가 담긴다'],
+[B,'부정 표현','교','나는 밥을 <mark>안</mark> 먹었다.','어떤 부정 표현인가?',pick(NEG,"짧은 '안' 부정 (의지)"),"부정 부사 '안'을 쓴 짧은 부정문이다. 주어의 의지에 의한 부정(의지 부정)이다.",'안 = 의지 / 못 = 능력. 부사면 짧은, -지 않다·못하다면 긴 부정'],
+[B,'부정 표현','교','나는 밥을 먹<mark>지 않았다</mark>.','어떤 부정 표현인가?',pick(NEG,"긴 '안' 부정 (의지)"),"'-지 않다'를 쓴 긴 부정문이다. 의지 부정이다.",'안 = 의지 / 못 = 능력. 부사면 짧은, -지 않다·못하다면 긴 부정'],
+[B,'부정 표현','교','태서가 오늘 음료수를 <mark>못</mark> 마셨다.','어떤 부정 표현인가?',pick(NEG,"짧은 '못' 부정 (능력)"),"부정 부사 '못'을 쓴 짧은 부정문이다. 능력이 없거나 외부 원인 때문에 하지 못한 능력 부정이다.",'안 = 의지 / 못 = 능력. 부사면 짧은, -지 않다·못하다면 긴 부정'],
+[B,'부정 표현','교','나는 밥을 먹<mark>지 못했다</mark>.','어떤 부정 표현인가?',pick(NEG,"긴 '못' 부정 (능력)"),"'-지 못하다'를 쓴 긴 부정문이다. 능력 부정이다.",'안 = 의지 / 못 = 능력. 부사면 짧은, -지 않다·못하다면 긴 부정'],
+[B,'부정 표현','교','꽃이 <mark>안</mark> 예쁘다.','이 부정문의 의미는?',['상태를 단순히 부정함','주어의 의지를 부정함','주어의 능력을 부정함','명령을 부정함'],"'예쁘다'는 형용사라 의지나 능력을 말할 수 없다. 형용사·서술격 조사의 부정은 상태를 부정한다.",'형용사의 부정 = 상태 부정'],
+[B,'부정 표현','교','동생이 책<mark>은</mark> 읽지 않았다.','보조사 \'은\'의 역할은?',['부정의 대상을 \'책\'으로 한정해 중의성을 해소함','주어를 높임','과거 시제를 나타냄','문장을 명령문으로 바꿈'],"'동생이 책을 읽지 않았다'는 동생이 안 읽은 건지, 책을 안 읽은 건지 모호하다. 보조사 '은'을 쓰면 다른 것은 읽었지만 책만 안 읽었다는 뜻이 된다.",'중의성 해소: 부정 대상에 강세를 주거나 보조사를 쓴다'],
+[B,'부정 표현','추','복도에서 떠들지 <mark>마라</mark>.','어떤 부정 표현인가?',["'말다' 부정 (명령문)","'안' 부정 (의지)","'못' 부정 (능력)","부정 표현이 아님"],"명령문과 청유문의 부정에는 '안', '못' 대신 '-지 말다'를 쓴다.",'명령·청유문 부정 = -지 말다'],
+[B,'인용 표현','교','선생님께서 <mark>"이제 수업을 마칠게요."라고</mark> 말씀하셨다.','어떤 인용 표현인가?',['직접 인용','간접 인용','인용 표현이 아님','서술절'],"남의 말을 큰따옴표로 그대로 옮기고 조사 '라고'를 붙인 직접 인용이다.",'직접: 큰따옴표 + 라고 / 간접: 화자 입장으로 바꿈 + 고'],
+[B,'인용 표현','교','선생님께서 이제 수업을 <mark>마치겠다고</mark> 말씀하셨다.','어떤 인용 표현인가?',['간접 인용','직접 인용','인용 표현이 아님','서술절'],"원래 말 '마칠게요'를 화자의 입장에서 '마치겠다'로 바꾸고 조사 '고'를 붙인 간접 인용이다.",'간접 인용에서는 종결 어미·높임·대명사가 바뀐다'],
+[B,'인용 표현','교','철수 씨는 저 사람이 봉준호 <mark>감독이라고</mark> 했다.','어떤 인용 표현인가?',['간접 인용','직접 인용','명사절','관형사절'],"원래 말은 \"저 사람이 봉준호 감독이다.\"이다. 간접 인용절에서 서술격 조사 '이다'는 '이라고'로 바뀐다. '라고'가 보여도 따옴표 없이 바뀐 형태이므로 간접 인용이다.",'"이다" → 간접 인용에서 "이라고"'],
+[B,'인용 표현','교','의사 선생님께서 아침에는 죽을 <mark>먹으라고</mark> 말씀하셨다.','어떤 인용 표현인가?',['간접 인용','직접 인용','명사절','부사절'],"원래 말 \"아침에는 죽을 먹어라.\"의 명령형 '-어라'가 간접 인용에서 '-(으)라'로 바뀌고 '고'가 붙었다.",'간접 인용 어미: -다고, -냐고, -(으)라고, -자고'],
+[C,'차자 표기','교','한자를 <mark>우리말 어순</mark>에 맞게 배열하고 조사·어미까지 한자로 적은 표기 (『대명률직해』)','이 표기법은?',pick(CH,"이두"),"이두는 한자를 우리말 문장 구조에 맞게 배열하고 형식 형태소(조사·어미)를 한자의 음과 뜻으로 적은 표기법이다.",'이두 = 우리말 어순 / 구결 = 한문 + 토 / 향찰 = 우리말 문장 전체'],
+[C,'차자 표기','교','<mark>한문은 그대로</mark> 두고 구절 아래에 우리말 조사·어미를 달아 읽기 쉽게 한 표기 (『구역인왕경』)','이 표기법은?',pick(CH,"구결"),"구결은 한문을 쉽게 이해하고 읽을 수 있도록 한문 구절 아래에 우리말 조사나 어미를 기록한 표기법이다.",'이두 = 우리말 어순 / 구결 = 한문 + 토 / 향찰 = 우리말 문장 전체'],
+[C,'차자 표기','교','실질 형태소와 형식 형태소를 <mark>모두</mark> 한자의 음이나 뜻으로 적어 향가를 기록한 표기 (「처용가」)','이 표기법은?',pick(CH,"향찰"),"향찰은 신라 향가를 적은 표기로, 우리말 문장 전체를 한자의 음과 뜻을 빌려 적었다.",'이두 = 우리말 어순 / 구결 = 한문 + 토 / 향찰 = 우리말 문장 전체'],
+[C,'차자 표기','교','翰山縣本百濟大山縣 (한산현은 원래 백제의 대산현이었다. 『삼국사기』)','이 자료가 보여 주는 것은?',['고유 명사 표기','구결','향찰','훈민정음 표기'],"'翰山'은 한자식 지명, '大山'은 고유어 지명을 한자로 적은 것이다. '大'의 뜻인 고유어 '한(크다)'과 '翰'의 음 '한'이 대응한다. 지명을 한자로 적은 고유 명사 표기다.",'翰(음: 한) = 大(뜻: 한, 크다)'],
+[C,'표기','추','(불휘) 기픈 → 깊은','어떤 변화인가?',['연철에서 분철로','구개음화','8종성법','두음 법칙 적용'],"'깊-'의 받침 'ㅍ'을 다음 음절 초성으로 내려 '기픈'으로 적었다. 중세에는 앞 음절의 받침을 다음 음절 초성으로 내려 적는 연철(이어적기)이 원칙이었다. 현대에는 형태소를 밝혀 적는 분철(끊어적기)을 한다.",'연철 = 소리대로 이어서 / 분철 = 형태소를 밝혀서'],
+[C,'표기','교','1925년 안창호 엽서: "내가 너를 늘 보고 십다 <mark>래달</mark>에 집에 가겟다"','\'래달\'이 보여 주는 특징은?',['두음 법칙이 적용되지 않음','구개음화가 일어남','연철 표기','성조 표시'],"지금은 두음 법칙에 따라 '내달'로 적지만 엽서에서는 '래달'로 적었다. 이 엽서에는 띄어쓰기·문장 부호 없음, 세로쓰기, 받침 ㅆ→ㅅ(잇느냐)·ㅍ→ㅂ(십다)도 나타난다.",'100년 전 자료도 지금과 다르다'],
+[C,'표기','교','훈민정음 창제 당시에는 글자를 띄어 쓰지 않았다.','띄어쓰기가 시작된 때는?',['1890년대 말, 서양 선교사 저술과 『독립신문』','15세기 훈민정음 창제 직후','고대 국어 시기','1990년대'],"훈민정음은 창제 당시부터 띄어 쓰지 않았고, 1890년대 말 서양 선교사의 저술과 『독립신문』 등에서 띄어 쓰기 시작했다.",'띄어쓰기 = 1890년대 말 독립신문'],
+[C,'표기','교','중세에는 받침으로 ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅅ, ㆁ만 적는 것이 원칙이었다.','이 원칙의 이름은?',['8종성법','연철 표기','두음 법칙','구개음화'],"중세 국어에서는 여덟 개 자음자만 받침으로 적는 8종성법이 원칙이었다. 그래서 받침 'ㅌ'을 'ㄷ'으로 적기도 했다(『삼강행실도』). 현대 국어는 모든 자음을 받침으로 적는다.",'중세 8종성 → 현대 모든 자음 받침'],
+[C,'발음','교','텬디 → 천지, 티다 → 치다, 둏다 → 좋다','어떤 변화인가?',['구개음화','ㆍ(아래아)의 소실','어두 자음군의 된소리화','연철에서 분철로'],"근대 국어 시기에 'ㄷ, ㅌ'이 'ㅣ' 앞에서 'ㅈ, ㅊ'으로 바뀌는 구개음화가 광범위하게 일어났다. 근대에는 '티다'처럼 한 형태소 안에서도 일어났지만, 현대에는 형태소 경계에서만 일어난다(굳이, 같이).",'근대 구개음화: 형태소 안에서도 / 현대: 경계에서만'],
+[C,'발음','교','ᄒᆞ다 → 하다','어떤 변화인가?',['ㆍ(아래아)의 소실','구개음화','ㅸ의 소실','이중 모음의 단모음화'],"중세의 'ㆍ'는 근대를 거치며 음가를 잃어 현대에는 주로 'ㅏ'나 'ㅡ'에 대응한다.",'ㆍ → ㅏ 또는 ㅡ'],
+[C,'발음','교','ᄆᆞᅀᆞᆷ → 마음, 셔ᄫᅳᆯ → 서울','어떤 변화인가?',['ㅿ(반치음)과 ㅸ(순경음 비읍)의 소실','구개음화','어두 자음군의 된소리화','두음 법칙'],"ㅿ과 ㅸ은 현대 국어에서 사라졌다. 그 흔적으로 현대 국어의 ㅅ 불규칙 활용과 ㅂ 불규칙 활용이 형성되었다.",'ㅿ → ㅅ 불규칙, ㅸ → ㅂ 불규칙'],
+[C,'발음','교','좁쌀(조+쌀), 볍씨(벼+씨)에 나타나는 \'ㅂ\'','이것은 무엇의 흔적인가?',['중세의 어두 자음군(ㅄ 등)','구개음화','ㆍ(아래아)','8종성법'],"중세의 'ㅄ, ㅳ, ㅶ' 등은 자음을 연달아 발음하는 어두 자음군이었다. 지금은 된소리로 발음되지만 '좁쌀, 볍씨' 같은 단어에 'ㅂ'이 흔적으로 남았다.",'어두 자음군 → 된소리'],
+[C,'발음','교','중세 국어 문헌에는 글자 왼쪽에 점을 찍어 소리의 높낮이를 표시했다.','이 점과 그 뒤의 변화로 옳은 것은?',['방점(성조). 지금은 경상도 방언 등에만 성조가 남음','방점(성조). 지금도 표준어에서 표기함','구결. 한문 읽기를 도움','방점(장단). 지금은 사라짐'],"방점은 성조(평성·상성·거성)를 표시한 것이다. 지금은 경상도 방언을 중심으로 성조가 남아 있고, 그 외 지역에서는 소리의 길이가 그 기능을 한다.",'성조 → 방언에만, 표준어는 소리의 길이'],
+[C,'문법','교','중세 국어의 \'-어 잇-\' → 현대 국어의 \'-었-\'','이 변화가 보여 주는 것은?',['과거 시제 선어말 어미의 형성','주격 조사 \'가\'의 등장','객체 높임 어미의 소실','명사형 어미의 변화'],"중세에는 과거 시제 선어말 어미가 아직 확립되지 않았다. 현대의 '-었-'은 중세의 '-어 잇-' 구성이 근대를 거치며 바뀐 것이다. 중세의 현재 시제는 '-ᄂᆞ-', 미래 시제는 '-리-'였다.",'중세: 과거 시제 어미 미확립'],
+[C,'문법','교','중세에는 주격 조사로 \'이\' 계열만 썼다. (사ᄅᆞ미 = 사ᄅᆞᆷ+이)','이후 일어난 변화는?',['근대에 주격 조사 \'가\'가 새로 등장','주격 조사가 사라짐','\'께서\'만 쓰이게 됨','\'이\'가 \'의\'로 바뀜'],"근대 국어 시기에 주격 조사 '가'가 등장하면서, 지금은 앞말의 끝소리가 자음이면 '이', 모음이면 '가'를 쓴다.",'주격 조사 가 = 근대에 등장'],
+[C,'문법','교','중세: 본ᄃᆡ 아로미 업스며 → 현대: 본래 아는 것이 없으며','명사형 어미의 변화로 옳은 것은?',["중세엔 주로 '-옴/-움', 현대엔 주로 '-기'","중세엔 주로 '-기', 현대엔 주로 '-음'","중세와 현대 모두 '-기'만 씀","중세엔 명사형 어미가 없었음"],"중세에는 명사형 어미로 주로 '-옴/-움'을 쓰고 '-기'는 거의 쓰지 않았다. 현대에는 주로 '-기'를 쓰고, '-음'은 빈도가 줄었으며 '-는 것' 구성을 많이 쓴다.",'-옴/-움 → -기, -는 것'],
+[C,'문법','교','중세: 객체 높임 선어말 어미 사용 → 현대: \'태자를 보고\', \'태자께 절하고\'','현대에 객체를 높이는 방법은?',['\'께\', \'드리다·뵙다·여쭙다\' 같은 일부 조사와 어휘','객체 높임 선어말 어미','상대 높임 선어말 어미','주격 조사 \'께서\''],"중세의 객체 높임 선어말 어미는 사라졌다. 지금은 '뵈다/뵙다, 드리다, 여쭈다/여쭙다' 같은 일부 어휘와 조사 '께'로만 객체를 높인다.",'객체 높임 어미 소실 → 어휘·조사'],
+[C,'어휘','교','즈믄 → 천(千), 온 → 백(百), 뫼ㅎ → 산(山)','어떤 어휘 변화인가?',['고유어가 한자어로 대체되어 사라짐','외래어 유입','의미 확대','새로 생긴 단어'],"중세의 고유어가 한자어로 대체되어 지금은 쓰이지 않는다. '벅다 → 버금가다, 뮈다 → 움직이다'처럼 다른 고유어로 대체된 경우도 있다.",'사라진 단어'],
+[C,'어휘','교','시계(時計), 철학(哲學), 도구(道具), 공기(空氣), 문화(文化)','이 단어들이 들어온 때와 경로는?',['개화기, 일본식 한자어','고려 시대, 몽골어','고대, 차자 표기','현대, 서양 외래어'],"개화기에 일본식 한자어가 우리말에 대량으로 유입되었다. 이 시기부터 서양 외래어도 꾸준히 들어왔다.",'고려 = 몽골어 / 개화기 = 일본식 한자어'],
+[C,'어휘','교','송골(매), 보라','이 단어들이 들어온 때와 경로는?',['고려 시대, 원나라 지배로 들어온 몽골어','개화기, 일본식 한자어','현대, 영어','조선, 중국어'],"고려 때 원나라의 지배를 받으면서 '송골, 보라' 같은 몽골어가 들어왔다.",'고려 = 몽골어 / 개화기 = 일본식 한자어'],
+[C,'어휘','교','겨레: 친척 → 민족','의미 변화의 유형은?',pick(SEM,"의미 확대"),"중세에 '겨레'는 '친척'을 뜻했으나 지금은 '민족'을 뜻한다. 의미 영역이 넓어졌으므로 의미 확대다.",'확대 = 넓어짐 / 축소 = 좁아짐 / 이동 = 다른 뜻으로'],
+[C,'어휘','교','얼굴: 형상 → 낯','의미 변화의 유형은?',pick(SEM,"의미 축소"),"중세에 '얼굴'은 '형상'을 뜻했으나 지금은 '낯'만 가리킨다. 의미 영역이 좁아졌으므로 의미 축소다.",'확대 = 넓어짐 / 축소 = 좁아짐 / 이동 = 다른 뜻으로'],
+[C,'어휘','추','어엿브다: 불쌍하다 → (어여쁘다) 예쁘다','의미 변화의 유형은?',pick(SEM,"의미 이동"),"'불쌍하다'에서 '예쁘다'로 의미 영역이 넓어지거나 좁아진 것이 아니라 다른 뜻으로 바뀌었으므로 의미 이동이다.",'확대 = 넓어짐 / 축소 = 좁아짐 / 이동 = 다른 뜻으로'],
+[C,'어휘','교','포도청, 인력거, 싸전, 안내양 / 댓글, 반려동물, 혼밥','이 단어들이 보여 주는 것은?',['사회 제도와 문화가 바뀌면서 쓰이지 않는 단어와 새 단어가 생김','모두 외래어임','모두 의미가 축소됨','모두 차자 표기로 적힘'],"사회 제도와 문화가 변하면서 '포도청, 인력거' 같은 단어는 잘 쓰이지 않고, '댓글, 반려동물, 혼밥' 같은 새 단어가 등장했다.",'사회가 바뀌면 어휘도 바뀐다'],
+[C,'어휘','교','애완동물 → 반려동물','이름이 바뀐 이유는?',['동물을 인간과 수평적인 관계로 보는 관점이 반영됨','외래어를 순화함','두음 법칙 때문','의미가 축소되었기 때문'],"'애완동물'에는 동물을 인간에게 즐거움을 주는 대상으로 보는 관점이 담겨 있다. '반려동물'은 인간과 동물의 관계를 수평적으로 본다. (비슷한 예: 국민학교 → 초등학교, 일제 잔재 청산, 1996년)",'대상을 보는 관점의 변화'],
+];
+const SETS=['전체',A,B,C,'틀린 카드','별표 카드'];
+const tabs=document.getElementById('tabs'),stage=document.getElementById('stage'),viewbar=document.getElementById('views');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const keyOf=k=>D[k][3].replace(/<[^>]+>/g,'')+'｜'+D[k][4]; // 카드 식별: 예문+질문
+const idx=Object.fromEntries(D.map((d,k)=>[keyOf(k),k]));
+let W=load('gn-wrong',{}),S=load('gn-star',{});          // W: {예문: 틀린 횟수}, S: {예문:1}
+const isW=k=>(W[keyOf(k)]||0)>0,isS=k=>!!S[keyOf(k)];
+let view='quiz',set='전체',deck=[],i=0,ok=0,tried=0,cur=null,answered=false,noteF='틀린 카드',noteA='전체';
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const cnt=s=>s==='전체'?D.length:s==='틀린 카드'?D.filter((_,k)=>isW(k)).length:s==='별표 카드'?D.filter((_,k)=>isS(k)).length:D.filter(d=>d[0]===s).length;
+function setView(v){view=v;viewbar.innerHTML=[['quiz','카드 풀기'],['note','오답·별표 노트']].map(([id,t])=>`<button aria-pressed="${view===id}" data-v="${id}">${t}${id==='note'?` ${cnt('틀린 카드')+cnt('별표 카드')}`:''}</button>`).join('');
+  document.getElementById('quizbox').hidden=v!=='quiz';document.getElementById('notebox').hidden=v!=='note';if(v==='note')renderNote();}
+function build(){
+  deck=shuf(D.map((_,k)=>k).filter(k=>set==='전체'||(set==='틀린 카드'?isW(k):set==='별표 카드'?isS(k):D[k][0]===set)));i=0;ok=0;tried=0;
+  tabs.innerHTML=SETS.map(s=>`<button aria-pressed="${s===set}" data-s="${s}">${s} ${cnt(s)}</button>`).join('');render();
+}
+function render(){
+  const pos=document.getElementById('pos'),prog=document.getElementById('prog'),sc=document.getElementById('score');
+  sc.innerHTML=`정답 <b>${ok}</b> / ${tried}`;
+  if(!deck.length){pos.textContent='';prog.style.width='0';stage.innerHTML=`<div class="face" style="position:static"><div class="done"><p>${set==='틀린 카드'?'틀린 카드가 없다.':set==='별표 카드'?'별표한 카드가 없다. 카드 오른쪽 위 ☆를 눌러 모아 두자.':'카드가 없다.'}</p></div></div>`;return}
+  if(i>=deck.length){pos.textContent=`${deck.length} / ${deck.length}`;prog.style.width='100%';
+    stage.innerHTML=`<div class="face" style="position:static"><div class="done"><div class="big">${ok} / ${tried}</div><p>${set} 한 바퀴 끝. 틀린 카드와 별표 카드는 '오답·별표 노트'에서 한눈에 볼 수 있다.</p><div class="tools" style="justify-content:center"><button class="main" id="again">다시 섞어서 풀기</button><button id="tonote">오답·별표 노트 보기</button></div></div></div>`;
+    document.getElementById('again').onclick=build;document.getElementById('tonote').onclick=()=>setView('note');return}
+  pos.textContent=`${i+1} / ${deck.length}`;prog.style.width=(i/deck.length*100)+'%';
+  const k=deck[i],[area,topic,src,q,prompt,opts,exp,tip]=D[k];
+  cur={k,ans:opts[0],opts:shuf(opts)};answered=false;
+  const wn=W[keyOf(k)]||0;
+  stage.innerHTML=`<div class="scene"><div class="card" id="card">
+   <div class="face front"><div class="meta"><span class="tag">${area}</span><span class="tag">${topic}</span><span class="tag src">${src==='교'?'교과서·자료 예문':'추가 예문'}</span>${wn?`<span class="tag wr">${wn}번 틀림</span>`:''}<button class="star" id="star" aria-pressed="${isS(k)}" title="별표">${isS(k)?'★':'☆'}</button></div>
+     <div class="q">${q}</div><div class="prompt">${prompt}</div></div>
+   <div class="face back"><div class="verdict" id="verdict">원리</div><p class="ans">${cur.ans}</p><div class="exp"><p>${exp}</p></div><div class="tip">${tip}</div></div>
+  </div></div>
+  <div class="opts" id="opts">${cur.opts.map((o,n)=>`<button data-n="${n}"><span>${n+1}</span>${o}</button>`).join('')}</div>
+  <div class="tools"><button id="flipb">카드 뒤집기</button><button class="main" id="next">다음 카드 →</button></div>`;
+  document.getElementById('flipb').onclick=flip;document.getElementById('next').onclick=next;
+  document.getElementById('star').onclick=e=>{e.stopPropagation();toggleStar(k);const b=e.currentTarget;b.setAttribute('aria-pressed',isS(k));b.textContent=isS(k)?'★':'☆';setView('quiz')};
+  document.getElementById('opts').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.n)};
+}
+function toggleStar(k){const key=keyOf(k);if(S[key])delete S[key];else S[key]=1;save('gn-star',S);tabs.querySelectorAll('button').forEach(b=>b.textContent=`${b.dataset.s} ${cnt(b.dataset.s)}`)}
+function flip(){document.getElementById('card')?.classList.toggle('flip')}
+function choose(n){
+  if(answered||!cur||view!=='quiz')return;answered=true;tried++;
+  const btns=[...document.querySelectorAll('#opts button')],right=cur.opts[n]===cur.ans,key=keyOf(cur.k);
+  btns.forEach((b,m)=>{b.disabled=true;if(cur.opts[m]===cur.ans)b.classList.add('ok');else if(m===n)b.classList.add('no')});
+  const v=document.getElementById('verdict');
+  if(right){ok++;v.textContent='정답';v.className='verdict ok'}
+  else{W[key]=(W[key]||0)+1;v.textContent=`오답 (고른 답: ${cur.opts[n]})`;v.className='verdict no'}
+  save('gn-wrong',W);document.getElementById('score').innerHTML=`정답 <b>${ok}</b> / ${tried}`;
+  tabs.querySelectorAll('button').forEach(b=>b.textContent=`${b.dataset.s} ${cnt(b.dataset.s)}`);setView('quiz');
+  document.getElementById('card').classList.add('flip');
+}
+function next(){if(view!=='quiz')return;i++;render();window.scrollTo({top:0,behavior:'smooth'})}
+function renderNote(){
+  const box=document.getElementById('notebox');
+  let ks=D.map((_,k)=>k).filter(k=>noteF==='전체 카드'||(noteF==='틀린 카드'?isW(k):isS(k))).filter(k=>noteA==='전체'||D[k][0]===noteA);
+  if(noteF==='틀린 카드')ks.sort((x,y)=>(W[keyOf(y)]||0)-(W[keyOf(x)]||0));
+  const groups={};ks.forEach(k=>{const g=D[k][0]+' · '+D[k][1];(groups[g]=groups[g]||[]).push(k)});
+  box.innerHTML=`<div class="tabs">${['틀린 카드','별표 카드','전체 카드'].map(f=>`<button data-f="${f}" aria-pressed="${f===noteF}">${f} ${f==='전체 카드'?D.length:cnt(f)}</button>`).join('')}</div>
+  <div class="tabs">${['전체',A,B,C].map(a=>`<button class="sm" data-a="${a}" aria-pressed="${a===noteA}">${a}</button>`).join('')}</div>
+  <div class="tools" style="margin:4px 0 14px">${ks.length&&noteF!=='전체 카드'?`<button class="main" id="drill">이 ${ks.length}장만 다시 풀기</button>`:'<span></span>'}${noteF==='틀린 카드'&&ks.length?'<button id="clearw">틀린 기록 지우기</button>':''}</div>
+  ${ks.length?Object.entries(groups).map(([g,list])=>`<h3 class="gh">${g} <span>${list.length}</span></h3>`+list.map(k=>{const d=D[k],wn=W[keyOf(k)]||0;
+    return `<article class="note"><div class="nq">${d[3]}</div><div class="np">${d[4]} → <b>${d[5][0]}</b></div><p class="ne">${d[6]}</p><div class="nf"><span class="tipline">${d[7]}</span><span>${wn?`<em>${wn}번 틀림</em>`:''}<button class="star" data-k="${k}" aria-pressed="${isS(k)}">${isS(k)?'★':'☆'}</button></span></div></article>`}).join('')).join('')
+  :`<p class="empty">${noteF==='틀린 카드'?'아직 틀린 카드가 없다. 카드를 풀면 틀린 것이 여기에 쌓인다.':'별표한 카드가 없다. 헷갈리는 카드는 ☆를 눌러 모아 두자.'}</p>`}`;
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.f){noteF=b.dataset.f;renderNote()}else if(b.dataset.a){noteA=b.dataset.a;renderNote()}
+    else if(b.dataset.k){toggleStar(+b.dataset.k);renderNote();setView('note')}
+    else if(b.id==='drill'){set=noteF;setView('quiz');build()}
+    else if(b.id==='clearw'){W={};save('gn-wrong',W);renderNote();setView('note');build()}};
+}
+tabs.onclick=e=>{const b=e.target.closest('button');if(b){set=b.dataset.s;build()}};
+viewbar.onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
+document.addEventListener('keydown',e=>{if(view!=='quiz')return;
+  if(/^[1-4]$/.test(e.key))choose(+e.key-1);else if(e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowRight')next()});
+setView('quiz');build();
+}
+</script>
+</body></html>
